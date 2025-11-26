@@ -35,7 +35,7 @@
             >PATROCINADORES</b-nav-item
           >
           <b-nav-item :to="{ name: 'specialists' }" :disabled="!isUserLoggedIn"
-            >ESPECIALISTS</b-nav-item
+            >ESPECIALISTAS</b-nav-item
           >
           <b-nav-item to="#contacts">CONTACTOS</b-nav-item>
           <div v-if="isUserLoggedIn">

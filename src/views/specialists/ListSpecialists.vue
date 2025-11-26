@@ -205,9 +205,9 @@ export default {
               .join("")
           : "Não especificado";
       let response = `
-          <h4>Nome: ${specialist.name}</h4>
+          
           <img src= ${avatarUrl}  alt="avatar do especialista" class="current-avatar-img">
-          <h5>Universidade: ${specialist.afiliation}</h5>
+          <p><strong>Universidade:</strong> ${specialist.afiliation}</p>
           <p><strong>Curso:</strong> ${specialist.inicialDegree}</p>
           <p><strong>Descrição:</strong> ${specialist.description}</p>
           <p><strong>Grupo de Foco:</strong> ${specialist.focusGroup}</p>

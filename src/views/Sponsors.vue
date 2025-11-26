@@ -2,46 +2,34 @@
   <section class="page-section">
     <b-container>
       <HeaderPage title="Patrocinadores" />
-
-      <!-- Portfolio Grid Items -->
-
       <b-row>
-        <b-col cols="2"></b-col>
-        <b-col>
-          <table class="table table-striped">
-            <thead class="thead-dark">
-              <tr>
-                <th scope="col">
-                  NOME
-                </th>
-                
-                <th scope="col">GRUPO FOCO</th>
-                <th scope="col" class="d-none d-md-table-cell">
-                  DATA INICIO
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="sponsor of sponsors"
-                @click="isMobile ? goToDetails(sponsor._id) : null"
-                :key="sponsor._id"
-                class="clickable-row"
-              >
-                <td class="pt-4">{{ sponsor.name }}</td>
-                <td class="pt-4">{{ sponsor.type }}</td>
-                <td class="pt-4 ">{{ sponsor.startDate }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </b-col>
-        <b-col cols="2"></b-col>
+
+      <div class="form-group mb-5">
+          <input
+            class="form-control form-control-lg"
+            type="text"
+            placeholder="procura pelo nome..."
+            v-model="filterName"
+          />
+        </div>
+        <div class="form-group mx-sm-3 mb-5">
+          <select class="form-control form-control-lg" v-model="filterType">
+            <option value=""></option>
+            <option value="pessoal">Pessoal</option>
+            <option value="institucional">Institucional</option>
+          </select>
+        </div>
       </b-row>
+
+      <div class="row">
+        <Sponsor v-for="s in filteredSponsors" :key="s.id" :sponsor="s"></Sponsor>
+      </div>
     </b-container>
   </section>
 </template>
 
 <script>
+import Sponsor from "@/components/Sponsor.vue";
 import HeaderPage from "@/components/HeaderPage.vue";
 import { FETCH_SPONSORS } from "@/store/sponsors/sponsor.constants";
 
@@ -50,12 +38,14 @@ import { mapGetters } from "vuex";
 export default {
   name: "listSponsors",
   components: {
-    HeaderPage
-    //Specialist
+    HeaderPage,
+    Sponsor
   },
   data: function() {
     return {
-      sponsors: []
+      sponsors: [],
+      filterName: "",
+      filterType: ""
     };
   },
   computed: {
@@ -66,6 +56,20 @@ export default {
         "fas fa-sort-alpha-up": !this.reverse,
         "fas fa-sort-alpha-down": this.reverse
       };
+    },
+    filteredSponsors() {
+      return this.sponsors.filter(sponsor => {
+        let filterNameResult = true,
+          filterTypeResult = true;
+        if (this.filterName != "") {
+          filterNameResult = sponsor.name.includes(this.filterName);
+        }
+        if (this.filterType != "") {
+          filterTypeResult = sponsor.type.includes(this.filterType);
+        }
+        
+        return filterNameResult && filterTypeResult;
+      });
     }
   },
   methods: {

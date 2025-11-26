@@ -2,49 +2,36 @@
   <section class="page-section">
     <b-container>
       <HeaderPage title="Especialistas" />
-
-      <!-- Portfolio Grid Items -->
-
       <b-row>
-        <b-col cols="2"></b-col>
-        <b-col>
-          <table class="table table-striped">
-            <thead class="thead-dark">
-              <tr>
-                <th scope="col">
-                  NOME
-                </th>
-                <!--<th scope="col">NOME</th>-->
-                <th scope="col">GRUPO FOCO</th>
-                <th scope="col" class="d-none d-md-table-cell">
-                  DATA INICIO
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="specialist of specialists"
-                @click="isMobile ? goToDetails(specialist._id) : null"
-                :key="specialist._id"
-                class="clickable-row"
-              >
-                <td class="pt-4">{{ specialist.name }}</td>
-                <td class="pt-4">{{ specialist.focusGroup }}</td>
-                <td class="pt-4 d-none d-md-table-cell">
-                  {{ specialist.startedAt }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </b-col>
-        <b-col cols="2"></b-col>
+        <!--FILTRO-->
+        <div class="form-group mb-5">
+          <input
+            class="form-control form-control-lg"
+            type="text"
+            placeholder="procura pelo nome..."
+            v-model="filterName"
+          />
+        </div>
+        <div class="form-group mx-sm-3 mb-5">
+          <select class="form-control form-control-lg" v-model="filterGroup">
+            <option value="todos">todos os grupos</option>
+            <option value="anfíbio">anfíbios</option>
+            <option value="ave">aves</option>
+            <option value="mamífero">mamíferos</option>
+            <option value="peixe">peixes</option>
+            <option value="réptil">répteis</option>
+          </select>
+        </div>
       </b-row>
+      <div class="row">
+        <Specialist v-for="s in filteredSpecialists" :key="s.id" :specialist="s"></Specialist>
+      </div>
     </b-container>
   </section>
 </template>
 
 <script>
-
+import Specialist from "@/components/Specialist.vue";
 import HeaderPage from "@/components/HeaderPage.vue";
 import { FETCH_SPECIALISTS } from "@/store/specialists/specialist.constants";
 
@@ -53,10 +40,13 @@ import { mapGetters } from "vuex";
 export default {
   name: "listSpecialists",
   components: {
-    HeaderPage
+    HeaderPage,
+    Specialist
   },
   data: function() {
     return {
+      filterGroup: "todos",
+      filterName: "",
       specialists: []
     };
   },
@@ -68,6 +58,19 @@ export default {
         "fas fa-sort-alpha-up": !this.reverse,
         "fas fa-sort-alpha-down": this.reverse
       };
+    },
+    filteredSpecialists() {
+      return this.specialists.filter(specialist => {
+        let filterNameResult = true,
+          filterGroupResult = true;
+        if (this.filterName != "") {
+          filterNameResult = specialist.name.includes(this.filterName);
+        }
+        if (this.filterGroup != "todos") {
+          filterGroupResult = specialist.group == this.filterGroup;
+        }
+        return filterNameResult && filterGroupResult;
+      });
     }
   },
   methods: {
@@ -80,6 +83,10 @@ export default {
           this.$alert(`${err.message}`, "Erro", "error");
         }
       );
+    },
+    sortSpecialists() {
+      this.animals.sort(this.compareAnimalNames);
+      this.reverse = !this.reverse;
     }
   },
   created() {
